@@ -1,0 +1,64 @@
+# OldSchoolTaskMgr
+
+Un gestionnaire des tâches simple pour Windows, avec une interface au style Windows 98.
+
+> **Projet en cours de développement.**
+> L'application comporte encore **BEAUCOUP de bugs**.
+
+![Interface principale](docs/interface.png)
+
+## Fonctionnalités
+
+- Liste des processus en cours : nom, PID, mémoire utilisée et priorité.
+- Rafraîchissement automatique toutes les 2 secondes.
+- Tri en cliquant sur l'en-tête d'une colonne (un second clic inverse l'ordre).
+- Menu contextuel au clic droit sur un processus :
+  - terminer le processus (avec confirmation) ;
+  - afficher le chemin d'accès de l'exécutable ;
+  - ouvrir l'emplacement du fichier dans l'Explorateur ;
+  - afficher les arguments de la ligne de commande ;
+  - changer la priorité (Temps réel, Haute, Supérieure à la normale, Normale, Inférieure à la normale, Basse).
+
+![Menu contextuel](docs/menu-contextuel.png)
+
+## Interface Windows 98
+
+Toute l'interface est redessinée en XAML, sans bibliothèque externe : fenêtre et barre de titre personnalisées, boutons en relief,
+barres de défilement en damier, en-têtes de colonnes, menus et boîtes de dialogue.
+
+## Détails techniques
+
+- **C# / WPF** sur **.NET 10**, Windows uniquement.
+- Appels à l'API Windows (P/Invoke), car .NET ne donne pas accès à certaines informations des autres processus :
+  - `QueryFullProcessImageName` pour le chemin de l'exécutable ;
+  - `NtQueryInformationProcess` pour la ligne de commande ;
+  - `GetPriorityClass` pour la priorité, avec un accès limité qui fonctionne aussi sur la plupart des processus protégés ;
+  - `DwmSetWindowAttribute` pour désactiver les coins arrondis de Windows 11.
+
+## TODO
+
+- [ ] Afficher l'usage du CPU de chaque processus
+- [ ] Afficher l'usage total du CPU et de la mémoire dans la barre d'état
+- [ ] Onglet Services : liste, état, démarrer / arrêter
+- [ ] Onglet Applications : uniquement les fenêtres ouvertes
+- [ ] Onglet Démarrage : programmes lancés au démarrage de Windows
+- [ ] Recherche / filtre par nom de processus
+- [ ] Arborescence des processus (parent / enfants)
+- [ ] Terminer l'arborescence d'un processus
+- [ ] Colonnes supplémentaires : threads, handles, utilisateur
+- [ ] Barre de menus (Fichier, Options, Affichage, Aide)
+- [ ] Touche Suppr pour terminer le processus sélectionné
+- [ ] Pouvoir relancer l'application en administrateur
+
+## Compilation
+
+Prérequis : Windows 10 ou 11 et le SDK .NET 10.
+
+```
+dotnet build
+dotnet run
+```
+
+Ou ouvrir `OldSchoolTaskMgr.slnx` dans Visual Studio.
+
+Certaines actions (terminer ou modifier un processus système, priorité « Temps réel ») nécessitent de lancer l'application en administrateur.

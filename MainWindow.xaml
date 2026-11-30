@@ -1,0 +1,65 @@
+﻿<local:RetroWindow x:Class="OldSchoolTaskMgr.MainWindow"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:OldSchoolTaskMgr"
+                   Title="Gestionnaire des tâches"
+                   Width="560"
+                   Height="460"
+                   MinWidth="360"
+                   MinHeight="240"
+                   WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="6">
+
+        <Border DockPanel.Dock="Bottom" Margin="0,6,0,0" BorderBrush="{StaticResource ShadowBrush}" BorderThickness="1,1,0,0">
+            <Border BorderBrush="{StaticResource HighlightBrush}" BorderThickness="0,0,1,1">
+                <TextBlock x:Name="StatusText" Margin="3,1" />
+            </Border>
+        </Border>
+
+        <ContentControl Style="{StaticResource SunkenFrame}">
+            <ListView x:Name="ProcessList"
+                      SelectionMode="Single"
+                      ContextMenuOpening="RememberMenuTarget"
+                      GridViewColumnHeader.Click="SortByColumn">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Width="190" DisplayMemberBinding="{Binding Name}">
+                            <GridViewColumnHeader x:Name="NameHeader" Content="Nom" Tag="Name" />
+                        </GridViewColumn>
+                        <GridViewColumn Width="60">
+                            <GridViewColumnHeader Content="PID" Tag="Id" />
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Id}" TextAlignment="Right" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="100">
+                            <GridViewColumnHeader Content="Mémoire" Tag="MemoryKilobytes" />
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding MemoryText}" TextAlignment="Right" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="150" DisplayMemberBinding="{Binding PriorityText}">
+                            <GridViewColumnHeader Content="Priorité" Tag="PriorityRank" />
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+                <ListView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="_Terminer le processus" FontWeight="Bold" Click="KillTargetProcess" />
+                        <Separator />
+                        <MenuItem Header="_Chemin d'accès..." Click="ShowTargetPath" />
+                        <MenuItem Header="_Ouvrir l'emplacement" Click="OpenTargetLocation" />
+                        <MenuItem Header="_Arguments..." Click="ShowTargetCommandLine" />
+                        <Separator />
+                        <MenuItem x:Name="PriorityMenu" Header="_Priorité" SubmenuOpened="CheckTargetPriority" />
+                    </ContextMenu>
+                </ListView.ContextMenu>
+            </ListView>
+        </ContentControl>
+
+    </DockPanel>
+</local:RetroWindow>

@@ -1,0 +1,220 @@
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Threading;
+
+namespace OldSchoolTaskMgr;
+
+public partial class MainWindow : RetroWindow
+{
+    private readonly ObservableCollection<ProcessRow> processRows = [];
+    private readonly DispatcherTimer refreshTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly ListCollectionView sortedRows;
+    private ProcessRow? menuTarget;
+    private GridViewColumnHeader? sortedHeader;
+    private string sortedHeaderLabel = "";
+    private ListSortDirection sortDirection;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        sortedRows = (ListCollectionView)CollectionViewSource.GetDefaultView(processRows);
+        sortedRows.IsLiveSorting = true;
+        ProcessList.ItemsSource = processRows;
+        SortBy(NameHeader, ListSortDirection.Ascending);
+
+        foreach (ProcessPriorityClass priority in ProcessPriorities.Ordered)
+        {
+            MenuItem option = new() { Header = ProcessPriorities.Describe(priority), Tag = priority };
+            option.Click += ChangeTargetPriority;
+            PriorityMenu.Items.Add(option);
+        }
+
+        RefreshProcesses();
+        refreshTimer.Tick += (_, _) => RefreshProcesses();
+        refreshTimer.Start();
+    }
+
+    private void RefreshProcesses()
+    {
+        Process[] running = Process.GetProcesses();
+        Dictionary<int, Process> runningById = running.ToDictionary(process => process.Id);
+
+        for (int index = processRows.Count - 1; index >= 0; index--)
+        {
+            if (!runningById.ContainsKey(processRows[index].Id))
+            {
+                processRows.RemoveAt(index);
+            }
+        }
+
+        Dictionary<int, ProcessRow> rowsById = processRows.ToDictionary(row => row.Id);
+        foreach (Process process in running)
+        {
+            if (rowsById.TryGetValue(process.Id, out ProcessRow? row))
+            {
+                row.Update(process);
+            }
+            else
+            {
+                processRows.Add(new ProcessRow(process));
+            }
+            process.Dispose();
+        }
+
+        StatusText.Text = $"Processus : {processRows.Count}";
+    }
+
+    private void SortByColumn(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is not GridViewColumnHeader { Tag: string } header)
+        {
+            return;
+        }
+
+        ListSortDirection direction = ListSortDirection.Ascending;
+        if (header == sortedHeader && sortDirection == ListSortDirection.Ascending)
+        {
+            direction = ListSortDirection.Descending;
+        }
+        SortBy(header, direction);
+    }
+
+    private void SortBy(GridViewColumnHeader header, ListSortDirection direction)
+    {
+        if (sortedHeader is not null)
+        {
+            sortedHeader.Content = sortedHeaderLabel;
+        }
+        sortedHeader = header;
+        sortedHeaderLabel = (string)header.Content;
+        sortDirection = direction;
+
+        string arrow = " ▲";
+        if (direction == ListSortDirection.Descending)
+        {
+            arrow = " ▼";
+        }
+        header.Content = sortedHeaderLabel + arrow;
+
+        string property = (string)header.Tag;
+        using (sortedRows.DeferRefresh())
+        {
+            sortedRows.SortDescriptions.Clear();
+            sortedRows.SortDescriptions.Add(new SortDescription(property, direction));
+            sortedRows.LiveSortingProperties.Clear();
+            sortedRows.LiveSortingProperties.Add(property);
+            if (property != nameof(ProcessRow.Id))
+            {
+                sortedRows.SortDescriptions.Add(new SortDescription(nameof(ProcessRow.Id), ListSortDirection.Ascending));
+            }
+        }
+    }
+
+    private void RememberMenuTarget(object sender, ContextMenuEventArgs e)
+    {
+        if (ProcessList.SelectedItem is ProcessRow selected)
+        {
+            menuTarget = selected;
+        }
+        else
+        {
+            e.Handled = true;
+        }
+    }
+
+    private void KillTargetProcess(object sender, RoutedEventArgs e)
+    {
+        ProcessRow target = menuTarget!;
+        string question = $"Voulez-vous vraiment terminer « {target.Name} » (PID {target.Id}) ?";
+        if (!MessageDialog.Confirm(this, "Terminer le processus", question))
+        {
+            return;
+        }
+
+        try
+        {
+            using Process process = Process.GetProcessById(target.Id);
+            process.Kill();
+        }
+        catch (Exception error) when (error is Win32Exception or ArgumentException or InvalidOperationException)
+        {
+            MessageDialog.ShowError(this, "Terminer le processus", $"Impossible de terminer « {target.Name} » : {error.Message}");
+        }
+    }
+
+    private void ShowTargetPath(object sender, RoutedEventArgs e)
+    {
+        ProcessRow target = menuTarget!;
+        string path;
+        try
+        {
+            path = NativeProcess.ReadImagePath(target.Id);
+        }
+        catch (Win32Exception error)
+        {
+            MessageDialog.ShowError(this, "Chemin d'accès", $"Impossible de lire le chemin de « {target.Name} » : {error.Message}");
+            return;
+        }
+        MessageDialog.ShowDetail(this, $"Chemin d'accès - {target.Name}", path);
+    }
+
+    private void OpenTargetLocation(object sender, RoutedEventArgs e)
+    {
+        ProcessRow target = menuTarget!;
+        string path;
+        try
+        {
+            path = NativeProcess.ReadImagePath(target.Id);
+        }
+        catch (Win32Exception error)
+        {
+            MessageDialog.ShowError(this, "Ouvrir l'emplacement", $"Impossible de lire le chemin de « {target.Name} » : {error.Message}");
+            return;
+        }
+        Process.Start("explorer.exe", $"/select,\"{path}\"")?.Dispose();
+    }
+
+    private void ShowTargetCommandLine(object sender, RoutedEventArgs e)
+    {
+        ProcessRow target = menuTarget!;
+        string commandLine;
+        try
+        {
+            commandLine = NativeProcess.ReadCommandLine(target.Id);
+        }
+        catch (Win32Exception error)
+        {
+            MessageDialog.ShowError(this, "Arguments", $"Impossible de lire les arguments de « {target.Name} » : {error.Message}");
+            return;
+        }
+        MessageDialog.ShowDetail(this, $"Arguments - {target.Name}", commandLine);
+    }
+
+    private void CheckTargetPriority(object sender, RoutedEventArgs e)
+    {
+        foreach (MenuItem option in PriorityMenu.Items)
+        {
+            option.IsChecked = (ProcessPriorityClass)option.Tag == menuTarget!.PriorityClass;
+        }
+    }
+
+    private void ChangeTargetPriority(object sender, RoutedEventArgs e)
+    {
+        ProcessRow target = menuTarget!;
+        ProcessPriorityClass priority = (ProcessPriorityClass)((MenuItem)sender).Tag;
+        try
+        {
+            using Process process = Process.GetProcessById(target.Id);
+            process.PriorityClass = priority;
+        }
+        catch (Exception error) when (error is Win32Exception or ArgumentException or InvalidOperationException)
+        {
+            MessageDialog.ShowError(this, "Priorité", $"Impossible de changer la priorité de « {target.Name} » : {error.Message}");
+        }
+    }
+}
