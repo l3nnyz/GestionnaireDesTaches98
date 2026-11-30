@@ -115,6 +115,11 @@ public partial class MainWindow : RetroWindow
         }
     }
 
+    private void ShowAbout(object sender, RoutedEventArgs e)
+    {
+        new AboutDialog(this).ShowDialog();
+    }
+
     private void RememberMenuTarget(object sender, ContextMenuEventArgs e)
     {
         if (ProcessList.SelectedItem is ProcessRow selected)

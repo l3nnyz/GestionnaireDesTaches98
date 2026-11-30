@@ -394,7 +394,67 @@
         </Setter>
     </Style>
 
+    <Style TargetType="Menu">
+        <Setter Property="Background" Value="{StaticResource FaceBrush}" />
+        <Setter Property="Foreground" Value="Black" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Menu">
+                    <Border Background="{TemplateBinding Background}" Padding="1,1,1,2">
+                        <StackPanel IsItemsHost="True" Orientation="Horizontal" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="TopLevelMenuItemTemplate" TargetType="MenuItem">
+        <Grid>
+            <Border x:Name="TopLeft" BorderBrush="Transparent" BorderThickness="1,1,0,0">
+                <Border x:Name="BottomRight" BorderBrush="Transparent" BorderThickness="0,0,1,1" Padding="6,1">
+                    <ContentPresenter x:Name="Label" ContentSource="Header" RecognizesAccessKey="True" />
+                </Border>
+            </Border>
+            <Popup x:Name="PART_Popup"
+                   Placement="Bottom"
+                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                   AllowsTransparency="False"
+                   Focusable="False"
+                   PopupAnimation="None">
+                <Border BorderBrush="{StaticResource DarkShadowBrush}" BorderThickness="0,0,1,1">
+                    <Border BorderBrush="{StaticResource LightBrush}" BorderThickness="1,1,0,0">
+                        <Border BorderBrush="{StaticResource ShadowBrush}" BorderThickness="0,0,1,1">
+                            <Border BorderBrush="{StaticResource HighlightBrush}" BorderThickness="1,1,0,0" Background="{StaticResource FaceBrush}" Padding="1">
+                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            </Border>
+                        </Border>
+                    </Border>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="TopLeft" Property="BorderBrush" Value="{StaticResource HighlightBrush}" />
+                <Setter TargetName="BottomRight" Property="BorderBrush" Value="{StaticResource ShadowBrush}" />
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter TargetName="TopLeft" Property="BorderBrush" Value="{StaticResource ShadowBrush}" />
+                <Setter TargetName="BottomRight" Property="BorderBrush" Value="{StaticResource HighlightBrush}" />
+                <Setter TargetName="Label" Property="RenderTransform">
+                    <Setter.Value>
+                        <TranslateTransform X="1" Y="1" />
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
     <Style TargetType="MenuItem">
+        <Style.Triggers>
+            <Trigger Property="Role" Value="TopLevelHeader">
+                <Setter Property="Template" Value="{StaticResource TopLevelMenuItemTemplate}" />
+            </Trigger>
+        </Style.Triggers>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
