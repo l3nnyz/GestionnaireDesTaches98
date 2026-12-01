@@ -10,7 +10,7 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 ## Fonctionnalités
 
 - Liste des processus en cours : nom, PID, mémoire utilisée et priorité.
-- Rafraîchissement automatique toutes les 2 secondes.
+- Rafraîchissement automatique, vitesse réglable (Options > Vitesse de rafraîchissement : haute, normale, basse ou suspendue).
 - Tri en cliquant sur l'en-tête d'une colonne (un second clic inverse l'ordre).
 - Menu contextuel au clic droit sur un processus :
   - terminer le processus (avec confirmation) ;
@@ -21,7 +21,10 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 
 ![Menu contextuel](docs/menu-contextuel.png)
 
-- Menu About > About me : version, numéro de build, lien vers le dépôt et version de Windows.
+- Barre de menus :
+  - Fichier > Exécuter : lance un programme, un dossier ou un document, comme la fenêtre Exécuter de Windows 98 ;
+  - Options > Toujours visible : garde la fenêtre au premier plan ;
+  - Aide > About me : version, numéro de build, lien vers le dépôt et version de Windows.
 
 ![Fenêtre About me](docs/about.png)
 
@@ -50,7 +53,7 @@ barres de défilement en damier, en-têtes de colonnes, menus et boîtes de dial
 - [ ] Arborescence des processus (parent / enfants)
 - [ ] Terminer l'arborescence d'un processus
 - [ ] Colonnes supplémentaires : threads, handles, utilisateur
-- [ ] Barre de menus (Fichier, Options, Affichage, Aide)
+- [ ] Barre de menus (~~Fichier~~, ~~Options~~, Affichage, ~~Aide~~)
 - [ ] Touche Suppr pour terminer le processus sélectionné
 - [ ] Pouvoir relancer l'application en administrateur
 

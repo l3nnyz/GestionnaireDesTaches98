@@ -158,6 +158,15 @@ public partial class MainWindow : RetroWindow
         refreshTimer.Start();
     }
 
+    private void ToggleAlwaysOnTop(object sender, RoutedEventArgs e)
+    {
+        bool keepOnTop = AlwaysOnTopItem.IsChecked;
+        if (Topmost != keepOnTop)
+        {
+            Topmost = keepOnTop;
+        }
+    }
+
     private void ShowAbout(object sender, RoutedEventArgs e)
     {
         new AboutDialog(this).ShowDialog();

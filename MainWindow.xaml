@@ -24,8 +24,10 @@
                     <Separator />
                     <MenuItem Header="_Suspendue" Tag="0" Click="ChangeRefreshSpeed" />
                 </MenuItem>
+                <Separator />
+                <MenuItem x:Name="AlwaysOnTopItem" Header="_Toujours visible" IsCheckable="True" Click="ToggleAlwaysOnTop" />
             </MenuItem>
-            <MenuItem Header="_About">
+            <MenuItem Header="_Aide">
                 <MenuItem Header="About _me" Click="ShowAbout" />
             </MenuItem>
         </Menu>
