@@ -9,6 +9,7 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 
 ## Fonctionnalités
 
+- Instance unique : relancer l'application remet la fenêtre déjà ouverte au premier plan.
 - Liste des processus en cours : nom, PID, mémoire utilisée et priorité.
 - Rafraîchissement automatique, vitesse réglable (Options > Vitesse de rafraîchissement : haute, normale, basse ou suspendue).
 - Tri en cliquant sur l'en-tête d'une colonne (un second clic inverse l'ordre).
