@@ -26,7 +26,6 @@
             </Canvas>
 
             <StackPanel>
-                <TextBlock Text="Gestionnaire des tâches 98" FontWeight="Bold" />
                 <TextBlock x:Name="VersionText" />
                 <TextBlock x:Name="CopyrightText" />
                 <TextBlock Text="Développé en C# par ZACHELIN Lenny." Margin="0,8,0,0" />

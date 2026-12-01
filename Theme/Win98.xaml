@@ -410,10 +410,8 @@
 
     <ControlTemplate x:Key="TopLevelMenuItemTemplate" TargetType="MenuItem">
         <Grid>
-            <Border x:Name="TopLeft" BorderBrush="Transparent" BorderThickness="1,1,0,0">
-                <Border x:Name="BottomRight" BorderBrush="Transparent" BorderThickness="0,0,1,1" Padding="6,1">
-                    <ContentPresenter x:Name="Label" ContentSource="Header" RecognizesAccessKey="True" />
-                </Border>
+            <Border x:Name="Row" Background="Transparent" Padding="7,2,7,3" TextElement.Foreground="Black">
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
             </Border>
             <Popup x:Name="PART_Popup"
                    Placement="Bottom"
@@ -433,18 +431,9 @@
             </Popup>
         </Grid>
         <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True">
-                <Setter TargetName="TopLeft" Property="BorderBrush" Value="{StaticResource HighlightBrush}" />
-                <Setter TargetName="BottomRight" Property="BorderBrush" Value="{StaticResource ShadowBrush}" />
-            </Trigger>
             <Trigger Property="IsSubmenuOpen" Value="True">
-                <Setter TargetName="TopLeft" Property="BorderBrush" Value="{StaticResource ShadowBrush}" />
-                <Setter TargetName="BottomRight" Property="BorderBrush" Value="{StaticResource HighlightBrush}" />
-                <Setter TargetName="Label" Property="RenderTransform">
-                    <Setter.Value>
-                        <TranslateTransform X="1" Y="1" />
-                    </Setter.Value>
-                </Setter>
+                <Setter TargetName="Row" Property="Background" Value="{StaticResource SelectionBrush}" />
+                <Setter TargetName="Row" Property="TextElement.Foreground" Value="White" />
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>

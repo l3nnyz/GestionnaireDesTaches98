@@ -21,6 +21,10 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 
 ![Menu contextuel](docs/menu-contextuel.png)
 
+- Menu About > About me : version, numéro de build, lien vers le dépôt et version de Windows.
+
+![Fenêtre About me](docs/about.png)
+
 ## Interface Windows 98
 
 Toute l'interface est redessinée en XAML, sans bibliothèque externe : fenêtre et barre de titre personnalisées, boutons en relief,
