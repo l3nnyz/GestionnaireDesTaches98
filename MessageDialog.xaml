@@ -8,7 +8,7 @@
                    WindowStartupLocation="CenterOwner">
     <StackPanel Margin="12" MaxWidth="460">
         <TextBlock x:Name="MessageText" TextWrapping="Wrap" Visibility="Collapsed" />
-        <TextBox x:Name="DetailText" IsReadOnly="True" TextWrapping="Wrap" MinWidth="380" Visibility="Collapsed" />
+        <TextBox x:Name="DetailText" IsReadOnly="True" TextWrapping="Wrap" MinWidth="380" MaxHeight="240" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" />
         <StackPanel x:Name="ButtonRow" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0" />
     </StackPanel>
 </local:RetroWindow>
