@@ -115,6 +115,29 @@ public partial class MainWindow : RetroWindow
         }
     }
 
+    private void ShowRunDialog(object sender, RoutedEventArgs e)
+    {
+        RunDialog dialog = new(this);
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(dialog.Command) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Exception error) when (error is Win32Exception or InvalidOperationException)
+        {
+            MessageDialog.ShowError(this, "Exécuter", $"Impossible d'ouvrir « {dialog.Command} » : {error.Message}");
+        }
+    }
+
+    private void QuitApplication(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
     private void ShowAbout(object sender, RoutedEventArgs e)
     {
         new AboutDialog(this).ShowDialog();

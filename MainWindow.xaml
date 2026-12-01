@@ -11,6 +11,11 @@
     <DockPanel>
 
         <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Fichier">
+                <MenuItem Header="_Exécuter..." Click="ShowRunDialog" />
+                <Separator />
+                <MenuItem Header="_Quitter" Click="QuitApplication" />
+            </MenuItem>
             <MenuItem Header="_About">
                 <MenuItem Header="About _me" Click="ShowAbout" />
             </MenuItem>
