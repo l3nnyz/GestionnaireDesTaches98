@@ -138,6 +138,26 @@ public partial class MainWindow : RetroWindow
         Close();
     }
 
+    private void ChangeRefreshSpeed(object sender, RoutedEventArgs e)
+    {
+        MenuItem chosen = (MenuItem)sender;
+        int seconds = int.Parse((string)chosen.Tag);
+
+        foreach (MenuItem speed in RefreshSpeedMenu.Items.OfType<MenuItem>())
+        {
+            speed.IsChecked = speed == chosen;
+        }
+
+        if (seconds == 0)
+        {
+            refreshTimer.Stop();
+            return;
+        }
+
+        refreshTimer.Interval = TimeSpan.FromSeconds(seconds);
+        refreshTimer.Start();
+    }
+
     private void ShowAbout(object sender, RoutedEventArgs e)
     {
         new AboutDialog(this).ShowDialog();
