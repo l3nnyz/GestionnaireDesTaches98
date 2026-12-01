@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace GestionnaireDesTaches98;
 
@@ -17,6 +18,8 @@ public sealed class ProcessRow : INotifyPropertyChanged
         "vmmemWSL",
     ];
 
+    private static readonly NumberFormatInfo MemoryFormat = new() { NumberGroupSeparator = " " };
+
     public ProcessRow(Process process)
     {
         Id = process.Id;
@@ -32,7 +35,7 @@ public sealed class ProcessRow : INotifyPropertyChanged
 
     public long MemoryKilobytes { get; private set; } = -1;
 
-    public string MemoryText => $"{MemoryKilobytes:N0} Ko";
+    public string MemoryText => $"{MemoryKilobytes.ToString("N0", MemoryFormat)} Ko";
 
     public ProcessPriorityClass? PriorityClass { get; private set; }
 
