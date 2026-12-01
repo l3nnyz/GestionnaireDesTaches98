@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 
-namespace OldSchoolTaskMgr;
+namespace GestionnaireDesTaches98;
 
 public partial class App : Application
 {

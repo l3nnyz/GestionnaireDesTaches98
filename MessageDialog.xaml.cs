@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace OldSchoolTaskMgr;
+namespace GestionnaireDesTaches98;
 
 public partial class MessageDialog : RetroWindow
 {

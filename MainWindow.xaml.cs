@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Threading;
 
-namespace OldSchoolTaskMgr;
+namespace GestionnaireDesTaches98;
 
 public partial class MainWindow : RetroWindow
 {

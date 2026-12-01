@@ -1,4 +1,4 @@
-# OldSchoolTaskMgr
+# Gestionnaire des tâches 98
 
 Un gestionnaire des tâches simple pour Windows, avec une interface au style Windows 98.
 
@@ -59,6 +59,6 @@ dotnet build
 dotnet run
 ```
 
-Ou ouvrir `OldSchoolTaskMgr.slnx` dans Visual Studio.
+Ou ouvrir `GestionnaireDesTaches98.slnx` dans Visual Studio.
 
 Certaines actions (terminer ou modifier un processus système, priorité « Temps réel ») nécessitent de lancer l'application en administrateur.

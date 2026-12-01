@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 
-namespace OldSchoolTaskMgr;
+namespace GestionnaireDesTaches98;
 
 public sealed class ProcessRow : INotifyPropertyChanged
 {

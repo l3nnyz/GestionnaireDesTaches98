@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Navigation;
 
-namespace OldSchoolTaskMgr;
+namespace GestionnaireDesTaches98;
 
 public partial class AboutDialog : RetroWindow
 {

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace OldSchoolTaskMgr;
+namespace GestionnaireDesTaches98;
 
 internal static class ProcessPriorities
 {

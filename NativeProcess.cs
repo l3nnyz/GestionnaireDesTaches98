@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace OldSchoolTaskMgr;
+namespace GestionnaireDesTaches98;
 
 internal static class NativeProcess
 {

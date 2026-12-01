@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 
-namespace OldSchoolTaskMgr;
+namespace GestionnaireDesTaches98;
 
 public class RetroWindow : Window
 {
