@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Threading;
 
 namespace GestionnaireDesTaches98;
@@ -181,6 +182,15 @@ public partial class MainWindow : RetroWindow
         else
         {
             e.Handled = true;
+        }
+    }
+
+    private void KillSelectedProcessOnDelete(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && ProcessList.SelectedItem is ProcessRow selected)
+        {
+            menuTarget = selected;
+            KillTargetProcess(sender, e);
         }
     }
 
