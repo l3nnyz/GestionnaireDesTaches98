@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Win32;
 
 namespace GestionnaireDesTaches98;
@@ -17,6 +18,11 @@ public partial class RunDialog : RetroWindow
     private void AcceptCommand(object sender, RoutedEventArgs e)
     {
         DialogResult = true;
+    }
+
+    private void UpdateOkButton(object sender, TextChangedEventArgs e)
+    {
+        OkButton.IsEnabled = !string.IsNullOrWhiteSpace(CommandText.Text);
     }
 
     private void BrowseForProgram(object sender, RoutedEventArgs e)

@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Security.Principal;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -18,10 +19,13 @@ public partial class MainWindow : RetroWindow
     private GridViewColumnHeader? sortedHeader;
     private string sortedHeaderLabel = "";
     private ListSortDirection sortDirection;
+    private bool refreshSuspended;
+    private const int CancelledByUser = 1223;
 
     public MainWindow()
     {
         InitializeComponent();
+        RestartAsAdminItem.IsEnabled = !IsRunningAsAdministrator();
 
         sortedRows = (ListCollectionView)CollectionViewSource.GetDefaultView(processRows);
         sortedRows.IsLiveSorting = true;
@@ -37,6 +41,22 @@ public partial class MainWindow : RetroWindow
 
         RefreshProcesses();
         refreshTimer.Tick += (_, _) => RefreshProcesses();
+        refreshTimer.Start();
+        StateChanged += PauseRefreshWhenMinimized;
+    }
+
+    private void PauseRefreshWhenMinimized(object? sender, EventArgs e)
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            refreshTimer.Stop();
+            return;
+        }
+        if (refreshSuspended)
+        {
+            return;
+        }
+        RefreshProcesses();
         refreshTimer.Start();
     }
 
@@ -124,9 +144,10 @@ public partial class MainWindow : RetroWindow
             return;
         }
 
+        RunCommand command = RunCommand.Parse(dialog.Command);
         try
         {
-            Process.Start(new ProcessStartInfo(dialog.Command) { UseShellExecute = true })?.Dispose();
+            Process.Start(new ProcessStartInfo(command.FileName) { Arguments = command.Arguments, UseShellExecute = true })?.Dispose();
         }
         catch (Exception error) when (error is Win32Exception or InvalidOperationException)
         {
@@ -139,6 +160,35 @@ public partial class MainWindow : RetroWindow
         Close();
     }
 
+    private void RestartAsAdministrator(object sender, RoutedEventArgs e)
+    {
+        ProcessStartInfo elevatedStart = new(Environment.ProcessPath!)
+        {
+            Arguments = App.ElevatedRestartArgument,
+            UseShellExecute = true,
+            Verb = "runas",
+        };
+        try
+        {
+            Process.Start(elevatedStart)?.Dispose();
+        }
+        catch (Win32Exception error)
+        {
+            if (error.NativeErrorCode != CancelledByUser)
+            {
+                MessageDialog.ShowError(this, "Relancer en administrateur", $"Impossible de relancer l'application : {error.Message}");
+            }
+            return;
+        }
+        Close();
+    }
+
+    private static bool IsRunningAsAdministrator()
+    {
+        using WindowsIdentity identity = WindowsIdentity.GetCurrent();
+        return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+    }
+
     private void ChangeRefreshSpeed(object sender, RoutedEventArgs e)
     {
         MenuItem chosen = (MenuItem)sender;
@@ -149,7 +199,8 @@ public partial class MainWindow : RetroWindow
             speed.IsChecked = speed == chosen;
         }
 
-        if (seconds == 0)
+        refreshSuspended = seconds == 0;
+        if (refreshSuspended)
         {
             refreshTimer.Stop();
             return;
@@ -161,11 +212,7 @@ public partial class MainWindow : RetroWindow
 
     private void ToggleAlwaysOnTop(object sender, RoutedEventArgs e)
     {
-        bool keepOnTop = AlwaysOnTopItem.IsChecked;
-        if (Topmost != keepOnTop)
-        {
-            Topmost = keepOnTop;
-        }
+        Topmost = AlwaysOnTopItem.IsChecked;
     }
 
     private void ShowAbout(object sender, RoutedEventArgs e)
@@ -212,6 +259,7 @@ public partial class MainWindow : RetroWindow
         {
             MessageDialog.ShowError(this, "Terminer le processus", $"Impossible de terminer « {target.Name} » : {error.Message}");
         }
+        RefreshProcesses();
     }
 
     private void ShowTargetPath(object sender, RoutedEventArgs e)
@@ -283,5 +331,6 @@ public partial class MainWindow : RetroWindow
         {
             MessageDialog.ShowError(this, "Priorité", $"Impossible de changer la priorité de « {target.Name} » : {error.Message}");
         }
+        RefreshProcesses();
     }
 }

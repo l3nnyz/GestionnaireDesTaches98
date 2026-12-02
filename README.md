@@ -3,7 +3,7 @@
 Un gestionnaire des tâches simple pour Windows, avec une interface au style Windows 98.
 
 > **Projet en cours de développement.**
-> L'application comporte encore **BEAUCOUP de bugs**.
+> ~~L'application comporte encore **BEAUCOUP de bugs**.~~
 
 ![Interface principale](docs/interface.png)
 
@@ -25,6 +25,7 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 
 - Barre de menus :
   - Fichier > Exécuter : lance un programme, un dossier ou un document, comme la fenêtre Exécuter de Windows 98 ;
+  - Fichier > Relancer en administrateur : redémarre l'application avec les droits administrateur (confirmation UAC).
   - Options > Toujours visible : garde la fenêtre au premier plan ;
   - Aide > About me : version, numéro de build, lien vers le dépôt et version de Windows.
 
@@ -57,7 +58,7 @@ barres de défilement en damier, en-têtes de colonnes, menus et boîtes de dial
 - [ ] Colonnes supplémentaires : threads, handles, utilisateur
 - [ ] Barre de menus (~~Fichier~~, ~~Options~~, Affichage, ~~Aide~~)
 - [ ] ~~Touche Suppr pour terminer le processus sélectionné~~
-- [ ] Pouvoir relancer l'application en administrateur
+- [ ] ~~Pouvoir relancer l'application en administrateur~~
 
 ## Compilation
 

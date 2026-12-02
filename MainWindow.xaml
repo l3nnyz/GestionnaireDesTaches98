@@ -13,13 +13,14 @@
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_Fichier">
                 <MenuItem Header="_Exécuter..." Click="ShowRunDialog" />
+                <MenuItem x:Name="RestartAsAdminItem" Header="Relancer en _administrateur" Click="RestartAsAdministrator" />
                 <Separator />
                 <MenuItem Header="_Quitter" Click="QuitApplication" />
             </MenuItem>
             <MenuItem Header="_Options">
                 <MenuItem x:Name="RefreshSpeedMenu" Header="_Vitesse de rafraîchissement">
                     <MenuItem Header="_Haute" Tag="1" Click="ChangeRefreshSpeed" />
-                    <MenuItem Header="_Normale" Tag="2" Click="ChangeRefreshSpeed" />
+                    <MenuItem Header="_Normale" Tag="2" IsChecked="True" Click="ChangeRefreshSpeed" />
                     <MenuItem Header="_Basse" Tag="5" Click="ChangeRefreshSpeed" />
                     <Separator />
                     <MenuItem Header="_Suspendue" Tag="0" Click="ChangeRefreshSpeed" />

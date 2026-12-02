@@ -27,11 +27,11 @@
 
         <DockPanel Margin="0,14,0,0">
             <Label Content="_Ouvrir :" Target="{Binding ElementName=CommandText}" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0" />
-            <TextBox x:Name="CommandText" />
+            <TextBox x:Name="CommandText" TextChanged="UpdateOkButton" />
         </DockPanel>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="OK" MinWidth="75" IsDefault="True" Click="AcceptCommand" />
+            <Button x:Name="OkButton" Content="OK" MinWidth="75" IsDefault="True" IsEnabled="False" Click="AcceptCommand" />
             <Button Content="Annuler" MinWidth="75" Margin="6,0,0,0" IsCancel="True" />
             <Button Content="_Parcourir..." MinWidth="75" Margin="6,0,0,0" Click="BrowseForProgram" />
         </StackPanel>
