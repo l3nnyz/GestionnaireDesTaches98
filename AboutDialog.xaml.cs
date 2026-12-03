@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Navigation;
 
 namespace GestionnaireDesTaches98;
@@ -8,6 +9,9 @@ namespace GestionnaireDesTaches98;
 public partial class AboutDialog : RetroWindow
 {
     private const int FirstWindows11Build = 22000;
+    private const int ChromaClicksRequired = 7;
+
+    private int screenIconClicks;
 
     public AboutDialog(Window owner)
     {
@@ -41,5 +45,15 @@ public partial class AboutDialog : RetroWindow
     private void CloseDialog(object sender, RoutedEventArgs e)
     {
         Close();
+    }
+
+    private void ClickScreenIcon(object sender, MouseButtonEventArgs e)
+    {
+        screenIconClicks++;
+        if (screenIconClicks == ChromaClicksRequired)
+        {
+            screenIconClicks = 0;
+            ChromaTitleBar.Toggle();
+        }
     }
 }
