@@ -47,8 +47,8 @@ barres de défilement en damier, en-têtes de colonnes, menus et boîtes de dial
 
 ## TODO
 
-- [ ] Afficher l'usage du CPU de chaque processus
-- [ ] Afficher l'usage total du CPU et de la mémoire dans la barre d'état
+- [ ] ~~Afficher l'usage du CPU de chaque processus~~
+- [ ] ~~Afficher l'usage total du CPU et de la mémoire dans la barre d'état~~
 - [ ] Onglet Services : liste, état, démarrer / arrêter
 - [ ] Onglet Applications : uniquement les fenêtres ouvertes
 - [ ] Onglet Démarrage : programmes lancés au démarrage de Windows

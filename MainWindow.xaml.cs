@@ -87,7 +87,8 @@ public partial class MainWindow : RetroWindow
             process.Dispose();
         }
 
-        StatusText.Text = $"Processus : {processRows.Count}";
+        double totalCpuPercent = processRows.Sum(row => row.CpuPercent);
+        StatusText.Text = $"Processus : {processRows.Count}   CPU : {totalCpuPercent:0} %   Mémoire : {NativeProcess.ReadMemoryLoadPercent()} %";
     }
 
     private void SortByColumn(object sender, RoutedEventArgs e)

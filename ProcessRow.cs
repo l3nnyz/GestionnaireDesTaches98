@@ -19,6 +19,10 @@ public sealed class ProcessRow : INotifyPropertyChanged
     ];
 
     private static readonly NumberFormatInfo MemoryFormat = new() { NumberGroupSeparator = " " };
+    private const double CpuSampleSeconds = 2;
+
+    private bool hasCpuSample;
+    private TimeSpan lastCpuTime;
 
     public ProcessRow(Process process)
     {
@@ -32,6 +36,10 @@ public sealed class ProcessRow : INotifyPropertyChanged
     public int Id { get; }
 
     public string Name { get; }
+
+    public double CpuPercent { get; private set; }
+
+    public string CpuText => $"{CpuPercent:0} %";
 
     public long MemoryKilobytes { get; private set; } = -1;
 
@@ -65,6 +73,18 @@ public sealed class ProcessRow : INotifyPropertyChanged
 
     public void Update(Process process)
     {
+        if (TryReadCpuTime(process, out TimeSpan cpuTime))
+        {
+            if (hasCpuSample)
+            {
+                CpuPercent = (cpuTime - lastCpuTime).TotalSeconds / CpuSampleSeconds / Environment.ProcessorCount * 100;
+                Notify(nameof(CpuPercent));
+                Notify(nameof(CpuText));
+            }
+            lastCpuTime = cpuTime;
+            hasCpuSample = true;
+        }
+
         long memoryKilobytes = process.WorkingSet64 / 1024;
         if (memoryKilobytes != MemoryKilobytes)
         {
@@ -93,6 +113,20 @@ public sealed class ProcessRow : INotifyPropertyChanged
             return processName;
         }
         return processName + ".exe";
+    }
+
+    private static bool TryReadCpuTime(Process process, out TimeSpan cpuTime)
+    {
+        try
+        {
+            cpuTime = process.TotalProcessorTime;
+            return true;
+        }
+        catch (Win32Exception)
+        {
+            cpuTime = TimeSpan.Zero;
+            return false;
+        }
     }
 
     private void Notify(string propertyName)

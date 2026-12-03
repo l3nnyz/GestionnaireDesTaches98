@@ -64,6 +64,14 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
+                            <GridViewColumn Width="60">
+                                <GridViewColumnHeader Content="CPU" Tag="CpuPercent" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding CpuText}" TextAlignment="Right" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
                             <GridViewColumn Width="100">
                                 <GridViewColumnHeader Content="Mémoire" Tag="MemoryKilobytes" />
                                 <GridViewColumn.CellTemplate>
@@ -72,7 +80,7 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Width="150" DisplayMemberBinding="{Binding PriorityText}">
+                            <GridViewColumn Width="130" DisplayMemberBinding="{Binding PriorityText}">
                                 <GridViewColumnHeader Content="Priorité" Tag="PriorityRank" />
                             </GridViewColumn>
                         </GridView>

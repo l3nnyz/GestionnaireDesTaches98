@@ -11,6 +11,20 @@ internal static class NativeProcess
     private const int CommandLineInformationClass = 60;
     private const int MaxPathLength = 32768;
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MemoryStatus
+    {
+        public uint Length;
+        public uint MemoryLoadPercent;
+        public ulong TotalPhysical;
+        public ulong AvailablePhysical;
+        public ulong TotalPageFile;
+        public ulong AvailablePageFile;
+        public ulong TotalVirtual;
+        public ulong AvailableVirtual;
+        public ulong AvailableExtendedVirtual;
+    }
+
     public static string ReadImagePath(int processId)
     {
         using SafeProcessHandle process = Open(processId);
@@ -36,6 +50,13 @@ internal static class NativeProcess
             return null;
         }
         return (ProcessPriorityClass)priorityClass;
+    }
+
+    public static int ReadMemoryLoadPercent()
+    {
+        MemoryStatus status = new() { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
+        GlobalMemoryStatusEx(ref status);
+        return (int)status.MemoryLoadPercent;
     }
 
     public static string ReadCommandLine(int processId)
@@ -75,6 +96,9 @@ internal static class NativeProcess
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "QueryFullProcessImageNameW")]
     private static extern bool QueryFullProcessImageName(SafeProcessHandle process, int flags, [Out] char[] path, ref int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
 
     [DllImport("kernel32.dll")]
     private static extern uint GetPriorityClass(SafeProcessHandle process);
