@@ -56,7 +56,7 @@ barres de défilement en damier, en-têtes de colonnes, menus et boîtes de dial
 - [ ] Arborescence des processus (parent / enfants)
 - [ ] Terminer l'arborescence d'un processus
 - [ ] Colonnes supplémentaires : threads, handles, utilisateur
-- [ ] Barre de menus (~~Fichier~~, ~~Options~~, Affichage, ~~Aide~~)
+- [ ] Barre de menus (~~Fichier~~, ~~Options~~, ~~Affichage~~, ~~Aide~~)
 - [ ] ~~Touche Suppr pour terminer le processus sélectionné~~
 - [ ] ~~Pouvoir relancer l'application en administrateur~~
 

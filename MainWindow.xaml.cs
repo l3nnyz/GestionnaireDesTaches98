@@ -210,6 +210,19 @@ public partial class MainWindow : RetroWindow
         refreshTimer.Start();
     }
 
+    private void RefreshNow(object sender, RoutedEventArgs e)
+    {
+        RefreshProcesses();
+    }
+
+    private void RefreshOnF5(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F5)
+        {
+            RefreshProcesses();
+        }
+    }
+
     private void ToggleAlwaysOnTop(object sender, RoutedEventArgs e)
     {
         Topmost = AlwaysOnTopItem.IsChecked;

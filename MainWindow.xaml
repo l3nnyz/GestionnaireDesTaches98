@@ -1,4 +1,5 @@
 ﻿<local:RetroWindow x:Class="GestionnaireDesTaches98.MainWindow"
+                   KeyDown="RefreshOnF5"
                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="clr-namespace:GestionnaireDesTaches98"
@@ -18,6 +19,11 @@
                 <MenuItem Header="_Quitter" Click="QuitApplication" />
             </MenuItem>
             <MenuItem Header="_Options">
+                <MenuItem x:Name="AlwaysOnTopItem" Header="_Toujours visible" IsCheckable="True" Click="ToggleAlwaysOnTop" />
+            </MenuItem>
+            <MenuItem Header="_Affichage">
+                <MenuItem Header="_Mettre à jour" InputGestureText="F5" Click="RefreshNow" />
+                <Separator />
                 <MenuItem x:Name="RefreshSpeedMenu" Header="_Vitesse de rafraîchissement">
                     <MenuItem Header="_Haute" Tag="1" Click="ChangeRefreshSpeed" />
                     <MenuItem Header="_Normale" Tag="2" IsChecked="True" Click="ChangeRefreshSpeed" />
@@ -25,8 +31,6 @@
                     <Separator />
                     <MenuItem Header="_Suspendue" Tag="0" Click="ChangeRefreshSpeed" />
                 </MenuItem>
-                <Separator />
-                <MenuItem x:Name="AlwaysOnTopItem" Header="_Toujours visible" IsCheckable="True" Click="ToggleAlwaysOnTop" />
             </MenuItem>
             <MenuItem Header="_Aide">
                 <MenuItem Header="About _me" Click="ShowAbout" />
