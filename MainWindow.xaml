@@ -53,8 +53,16 @@
                           GridViewColumnHeader.Click="SortByColumn">
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Width="190" DisplayMemberBinding="{Binding Name}">
+                            <GridViewColumn Width="190">
                                 <GridViewColumnHeader x:Name="NameHeader" Content="Nom" Tag="Name" />
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
                             </GridViewColumn>
                             <GridViewColumn Width="60">
                                 <GridViewColumnHeader Content="PID" Tag="Id" />

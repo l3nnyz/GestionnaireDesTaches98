@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Windows.Media;
 
 namespace GestionnaireDesTaches98;
 
@@ -28,6 +29,7 @@ public sealed class ProcessRow : INotifyPropertyChanged
     {
         Id = process.Id;
         Name = DisplayName(process.ProcessName);
+        Icon = ProcessIcons.ForProcess(process.Id);
         Update(process);
     }
 
@@ -36,6 +38,8 @@ public sealed class ProcessRow : INotifyPropertyChanged
     public int Id { get; }
 
     public string Name { get; }
+
+    public ImageSource Icon { get; }
 
     public double CpuPercent { get; private set; }
 
