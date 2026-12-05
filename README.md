@@ -31,10 +31,16 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 
 ![Fenêtre About me](docs/about.png)
 
+- Onglet Services : nom, description, état et type de démarrage de chaque service Windows ;
+  clic droit pour le démarrer, l'arrêter ou le redémarrer (droits administrateur nécessaires pour la plupart des services).
+- Onglet Démarrage : programmes lancés au démarrage de Windows, lus dans les clés `Run` du registre (utilisateur, machine, 32 bits)
+  et dans les dossiers Démarrage du menu Démarrer, avec leur état (activé ou désactivé dans Windows) ;
+  clic droit pour ouvrir l'emplacement du fichier ou afficher la commande complète.
+
 ## Interface Windows 98
 
 Toute l'interface est redessinée en XAML, sans bibliothèque externe : fenêtre et barre de titre personnalisées, boutons en relief,
-barres de défilement en damier, en-têtes de colonnes, menus et boîtes de dialogue.
+barres de défilement en damier, en-têtes de colonnes, onglets, menus et boîtes de dialogue.
 
 ## Détails techniques
 
@@ -49,9 +55,9 @@ barres de défilement en damier, en-têtes de colonnes, menus et boîtes de dial
 
 - [ ] ~~Afficher l'usage du CPU de chaque processus~~
 - [ ] ~~Afficher l'usage total du CPU et de la mémoire dans la barre d'état~~
-- [ ] Onglet Services : liste, état, démarrer / arrêter
+- [ ] ~~Onglet Services : liste, état, démarrer / arrêter~~
 - [ ] Onglet Applications : uniquement les fenêtres ouvertes
-- [ ] Onglet Démarrage : programmes lancés au démarrage de Windows
+- [ ] ~~Onglet Démarrage : programmes lancés au démarrage de Windows~~
 - [ ] Recherche / filtre par nom de processus
 - [ ] Arborescence des processus (parent / enfants)
 - [ ] Terminer l'arborescence d'un processus

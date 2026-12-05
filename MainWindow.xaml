@@ -4,8 +4,8 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:local="clr-namespace:GestionnaireDesTaches98"
                    Title="Gestionnaire des tâches"
-                   Width="560"
-                   Height="460"
+                   Width="620"
+                   Height="480"
                    MinWidth="360"
                    MinHeight="240"
                    WindowStartupLocation="CenterScreen">
@@ -37,7 +37,7 @@
             </MenuItem>
         </Menu>
 
-        <DockPanel Margin="6,0,6,6">
+        <DockPanel Margin="6,4,6,6">
 
             <Border DockPanel.Dock="Bottom" Margin="0,6,0,0" BorderBrush="{StaticResource ShadowBrush}" BorderThickness="1,1,0,0">
                 <Border BorderBrush="{StaticResource HighlightBrush}" BorderThickness="0,0,1,1">
@@ -45,67 +45,125 @@
                 </Border>
             </Border>
 
-            <ContentControl Style="{StaticResource SunkenFrame}">
-                <ListView x:Name="ProcessList"
-                          SelectionMode="Single"
-                          ContextMenuOpening="RememberMenuTarget"
-                          KeyDown="KillSelectedProcessOnDelete"
-                          GridViewColumnHeader.Click="SortByColumn">
-                    <ListView.View>
-                        <GridView>
-                            <GridViewColumn Width="190">
-                                <GridViewColumnHeader x:Name="NameHeader" Content="Nom" Tag="Name" />
-                                <GridViewColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" />
-                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </GridViewColumn.CellTemplate>
-                            </GridViewColumn>
-                            <GridViewColumn Width="60">
-                                <GridViewColumnHeader Content="PID" Tag="Id" />
-                                <GridViewColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Id}" TextAlignment="Right" />
-                                    </DataTemplate>
-                                </GridViewColumn.CellTemplate>
-                            </GridViewColumn>
-                            <GridViewColumn Width="60">
-                                <GridViewColumnHeader Content="CPU" Tag="CpuPercent" />
-                                <GridViewColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding CpuText}" TextAlignment="Right" />
-                                    </DataTemplate>
-                                </GridViewColumn.CellTemplate>
-                            </GridViewColumn>
-                            <GridViewColumn Width="100">
-                                <GridViewColumnHeader Content="Mémoire" Tag="MemoryKilobytes" />
-                                <GridViewColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding MemoryText}" TextAlignment="Right" />
-                                    </DataTemplate>
-                                </GridViewColumn.CellTemplate>
-                            </GridViewColumn>
-                            <GridViewColumn Width="130" DisplayMemberBinding="{Binding PriorityText}">
-                                <GridViewColumnHeader Content="Priorité" Tag="PriorityRank" />
-                            </GridViewColumn>
-                        </GridView>
-                    </ListView.View>
-                    <ListView.ContextMenu>
-                        <ContextMenu>
-                            <MenuItem Header="_Terminer le processus" FontWeight="Bold" Click="KillTargetProcess" />
-                            <Separator />
-                            <MenuItem Header="_Chemin d'accès..." Click="ShowTargetPath" />
-                            <MenuItem Header="_Ouvrir l'emplacement" Click="OpenTargetLocation" />
-                            <MenuItem Header="_Arguments..." Click="ShowTargetCommandLine" />
-                            <Separator />
-                            <MenuItem x:Name="PriorityMenu" Header="_Priorité" SubmenuOpened="CheckTargetPriority" />
-                        </ContextMenu>
-                    </ListView.ContextMenu>
-                </ListView>
-            </ContentControl>
+            <TabControl x:Name="Tabs" SelectionChanged="RefreshSelectedTab">
+
+                <TabItem Header="Processus">
+                    <ContentControl Style="{StaticResource SunkenFrame}">
+                        <ListView x:Name="ProcessList"
+                                  SelectionMode="Single"
+                                  ContextMenuOpening="RememberMenuTarget"
+                                  KeyDown="KillSelectedProcessOnDelete"
+                                  GridViewColumnHeader.Click="SortByColumn">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Width="190">
+                                        <GridViewColumnHeader x:Name="NameHeader" Content="Nom" Tag="Name" />
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" />
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Width="60">
+                                        <GridViewColumnHeader Content="PID" Tag="Id" />
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Id}" TextAlignment="Right" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Width="60">
+                                        <GridViewColumnHeader Content="CPU" Tag="CpuPercent" />
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding CpuText}" TextAlignment="Right" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Width="100">
+                                        <GridViewColumnHeader Content="Mémoire" Tag="MemoryKilobytes" />
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding MemoryText}" TextAlignment="Right" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Width="130" DisplayMemberBinding="{Binding PriorityText}">
+                                        <GridViewColumnHeader Content="Priorité" Tag="PriorityRank" />
+                                    </GridViewColumn>
+                                </GridView>
+                            </ListView.View>
+                            <ListView.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="_Terminer le processus" FontWeight="Bold" Click="KillTargetProcess" />
+                                    <Separator />
+                                    <MenuItem Header="_Chemin d'accès..." Click="ShowTargetPath" />
+                                    <MenuItem Header="_Ouvrir l'emplacement" Click="OpenTargetLocation" />
+                                    <MenuItem Header="_Arguments..." Click="ShowTargetCommandLine" />
+                                    <Separator />
+                                    <MenuItem x:Name="PriorityMenu" Header="_Priorité" SubmenuOpened="CheckTargetPriority" />
+                                </ContextMenu>
+                            </ListView.ContextMenu>
+                        </ListView>
+                    </ContentControl>
+                </TabItem>
+
+                <TabItem x:Name="ServicesTab" Header="Services">
+                    <ContentControl Style="{StaticResource SunkenFrame}">
+                        <ListView x:Name="ServiceList" SelectionMode="Single" ContextMenuOpening="PrepareServiceMenu">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Nom" Width="130" DisplayMemberBinding="{Binding Name}" />
+                                    <GridViewColumn Header="Description" Width="220" DisplayMemberBinding="{Binding DisplayName}" />
+                                    <GridViewColumn Header="État" Width="120" DisplayMemberBinding="{Binding StatusText}" />
+                                    <GridViewColumn Header="Démarrage" Width="90" DisplayMemberBinding="{Binding StartupText}" />
+                                </GridView>
+                            </ListView.View>
+                            <ListView.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem x:Name="StartServiceItem" Header="_Démarrer" FontWeight="Bold" Click="StartTargetService" />
+                                    <MenuItem x:Name="StopServiceItem" Header="_Arrêter" Click="StopTargetService" />
+                                    <MenuItem x:Name="RestartServiceItem" Header="_Redémarrer" Click="RestartTargetService" />
+                                </ContextMenu>
+                            </ListView.ContextMenu>
+                        </ListView>
+                    </ContentControl>
+                </TabItem>
+
+                <TabItem x:Name="StartupTab" Header="Démarrage">
+                    <ContentControl Style="{StaticResource SunkenFrame}">
+                        <ListView x:Name="StartupList" SelectionMode="Single" ContextMenuOpening="RememberStartupTarget">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Nom" Width="160">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" />
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="État" Width="70" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="Emplacement" Width="180" DisplayMemberBinding="{Binding Location}" />
+                                    <GridViewColumn Header="Commande" Width="300" DisplayMemberBinding="{Binding Command}" />
+                                </GridView>
+                            </ListView.View>
+                            <ListView.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="_Ouvrir l'emplacement" FontWeight="Bold" Click="OpenStartupLocation" />
+                                    <MenuItem Header="_Commande..." Click="ShowStartupCommand" />
+                                </ContextMenu>
+                            </ListView.ContextMenu>
+                        </ListView>
+                    </ContentControl>
+                </TabItem>
+
+            </TabControl>
 
         </DockPanel>
 

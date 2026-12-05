@@ -356,6 +356,54 @@
         </Setter>
     </Style>
 
+    <Style TargetType="TabControl">
+        <Setter Property="Foreground" Value="Black" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel>
+                        <TabPanel DockPanel.Dock="Top" IsItemsHost="True" Margin="2,2,2,0" Panel.ZIndex="1" KeyboardNavigation.TabIndex="1" />
+                        <Border BorderBrush="{StaticResource DarkShadowBrush}" BorderThickness="0,0,1,1">
+                            <Border BorderBrush="{StaticResource HighlightBrush}" BorderThickness="1,1,0,0">
+                                <Border BorderBrush="{StaticResource ShadowBrush}" BorderThickness="0,0,1,1" Background="{StaticResource FaceBrush}">
+                                    <ContentPresenter ContentSource="SelectedContent" Margin="6" />
+                                </Border>
+                            </Border>
+                        </Border>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="Black" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Grid x:Name="Tab" Margin="0,2,0,0">
+                        <Border BorderBrush="{StaticResource DarkShadowBrush}" BorderThickness="0,0,1,0">
+                            <Border BorderBrush="{StaticResource HighlightBrush}" BorderThickness="1,1,0,0">
+                                <Border BorderBrush="{StaticResource ShadowBrush}" BorderThickness="0,0,1,0" Background="{StaticResource FaceBrush}">
+                                    <ContentPresenter ContentSource="Header" Margin="8,2,8,3" RecognizesAccessKey="True" />
+                                </Border>
+                            </Border>
+                        </Border>
+                        <Border x:Name="Joint" Height="1" VerticalAlignment="Bottom" Margin="1,0,2,-1" Background="{StaticResource FaceBrush}" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Tab" Property="Margin" Value="-2,0,-2,0" />
+                            <Setter TargetName="Joint" Property="Visibility" Value="Visible" />
+                            <Setter Property="Panel.ZIndex" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="ContextMenu">
         <Setter Property="Foreground" Value="Black" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />

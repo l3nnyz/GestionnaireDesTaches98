@@ -1,7 +1,9 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Security.Principal;
+using System.ServiceProcess;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -14,13 +16,17 @@ public partial class MainWindow : RetroWindow
 {
     private readonly ObservableCollection<ProcessRow> processRows = [];
     private readonly DispatcherTimer refreshTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly ObservableCollection<ServiceRow> serviceRows = [];
     private readonly ListCollectionView sortedRows;
     private ProcessRow? menuTarget;
+    private ServiceRow? serviceTarget;
+    private StartupProgram? startupTarget;
     private GridViewColumnHeader? sortedHeader;
     private string sortedHeaderLabel = "";
     private ListSortDirection sortDirection;
     private bool refreshSuspended;
     private const int CancelledByUser = 1223;
+    private static readonly TimeSpan ServiceStopTimeout = TimeSpan.FromSeconds(30);
 
     public MainWindow()
     {
@@ -32,6 +38,9 @@ public partial class MainWindow : RetroWindow
         ProcessList.ItemsSource = processRows;
         SortBy(NameHeader, ListSortDirection.Ascending);
 
+        ServiceList.ItemsSource = serviceRows;
+        CollectionViewSource.GetDefaultView(serviceRows).SortDescriptions.Add(new SortDescription(nameof(ServiceRow.DisplayName), ListSortDirection.Ascending));
+
         foreach (ProcessPriorityClass priority in ProcessPriorities.Ordered)
         {
             MenuItem option = new() { Header = ProcessPriorities.Describe(priority), Tag = priority };
@@ -40,7 +49,7 @@ public partial class MainWindow : RetroWindow
         }
 
         RefreshProcesses();
-        refreshTimer.Tick += (_, _) => RefreshProcesses();
+        refreshTimer.Tick += RefreshOnTimer;
         refreshTimer.Start();
         StateChanged += PauseRefreshWhenMinimized;
     }
@@ -211,9 +220,19 @@ public partial class MainWindow : RetroWindow
         refreshTimer.Start();
     }
 
+    private void RefreshOnTimer(object? sender, EventArgs e)
+    {
+        RefreshProcesses();
+        if (Tabs.SelectedItem == ServicesTab)
+        {
+            RefreshServices();
+        }
+    }
+
     private void RefreshNow(object sender, RoutedEventArgs e)
     {
         RefreshProcesses();
+        RefreshSelectedTabList();
     }
 
     private void RefreshOnF5(object sender, KeyEventArgs e)
@@ -221,6 +240,7 @@ public partial class MainWindow : RetroWindow
         if (e.Key == Key.F5)
         {
             RefreshProcesses();
+            RefreshSelectedTabList();
         }
     }
 
@@ -346,5 +366,154 @@ public partial class MainWindow : RetroWindow
             MessageDialog.ShowError(this, "Priorité", $"Impossible de changer la priorité de « {target.Name} » : {error.Message}");
         }
         RefreshProcesses();
+    }
+
+    private void RefreshSelectedTab(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.OriginalSource == Tabs)
+        {
+            RefreshSelectedTabList();
+        }
+    }
+
+    private void RefreshSelectedTabList()
+    {
+        if (Tabs.SelectedItem == ServicesTab)
+        {
+            RefreshServices();
+        }
+        else if (Tabs.SelectedItem == StartupTab)
+        {
+            RefreshStartupPrograms();
+        }
+    }
+
+    private void RefreshServices()
+    {
+        ServiceController[] services = ServiceController.GetServices();
+        HashSet<string> installedNames = services.Select(service => service.ServiceName).ToHashSet();
+
+        for (int index = serviceRows.Count - 1; index >= 0; index--)
+        {
+            if (!installedNames.Contains(serviceRows[index].Name))
+            {
+                serviceRows.RemoveAt(index);
+            }
+        }
+
+        Dictionary<string, ServiceRow> rowsByName = serviceRows.ToDictionary(row => row.Name);
+        foreach (ServiceController service in services)
+        {
+            try
+            {
+                if (rowsByName.TryGetValue(service.ServiceName, out ServiceRow? row))
+                {
+                    row.Update(service);
+                }
+                else
+                {
+                    serviceRows.Add(new ServiceRow(service));
+                }
+            }
+            catch (InvalidOperationException)
+            {
+            }
+            finally
+            {
+                service.Dispose();
+            }
+        }
+    }
+
+    private void PrepareServiceMenu(object sender, ContextMenuEventArgs e)
+    {
+        if (ServiceList.SelectedItem is not ServiceRow selected)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        serviceTarget = selected;
+        bool isStoppable = selected.Status == ServiceControllerStatus.Running && selected.CanStop;
+        StartServiceItem.IsEnabled = selected.Status == ServiceControllerStatus.Stopped;
+        StopServiceItem.IsEnabled = isStoppable;
+        RestartServiceItem.IsEnabled = isStoppable;
+    }
+
+    private async void StartTargetService(object sender, RoutedEventArgs e)
+    {
+        await ControlTargetService("démarrer", service => service.Start());
+    }
+
+    private async void StopTargetService(object sender, RoutedEventArgs e)
+    {
+        await ControlTargetService("arrêter", service => service.Stop());
+    }
+
+    private async void RestartTargetService(object sender, RoutedEventArgs e)
+    {
+        await ControlTargetService("redémarrer", service =>
+        {
+            service.Stop();
+            service.WaitForStatus(ServiceControllerStatus.Stopped, ServiceStopTimeout);
+            service.Start();
+        });
+    }
+
+    private async Task ControlTargetService(string verb, Action<ServiceController> control)
+    {
+        ServiceRow target = serviceTarget!;
+        try
+        {
+            await Task.Run(() =>
+            {
+                using ServiceController service = new(target.Name);
+                control(service);
+            });
+        }
+        catch (Exception error) when (error is InvalidOperationException or System.ServiceProcess.TimeoutException)
+        {
+            string reason = error.Message;
+            if (error.InnerException is Win32Exception windowsError)
+            {
+                reason = windowsError.Message;
+            }
+            MessageDialog.ShowError(this, "Services", $"Impossible de {verb} le service « {target.DisplayName} » : {reason}");
+        }
+        RefreshServices();
+    }
+
+    private void RefreshStartupPrograms()
+    {
+        StartupList.ItemsSource = StartupProgram.ReadAll().OrderBy(program => program.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    private void RememberStartupTarget(object sender, ContextMenuEventArgs e)
+    {
+        if (StartupList.SelectedItem is StartupProgram selected)
+        {
+            startupTarget = selected;
+        }
+        else
+        {
+            e.Handled = true;
+        }
+    }
+
+    private void OpenStartupLocation(object sender, RoutedEventArgs e)
+    {
+        StartupProgram target = startupTarget!;
+        if (!File.Exists(target.FilePath))
+        {
+            MessageDialog.ShowError(this, "Ouvrir l'emplacement", $"Fichier introuvable : « {target.FilePath} »");
+            return;
+        }
+        Process.Start("explorer.exe", $"/select,\"{target.FilePath}\"")?.Dispose();
+    }
+
+    private void ShowStartupCommand(object sender, RoutedEventArgs e)
+    {
+        StartupProgram target = startupTarget!;
+        MessageDialog.ShowDetail(this, $"Commande - {target.Name}", target.Command);
     }
 }
