@@ -20,10 +20,10 @@ public sealed class ProcessRow : INotifyPropertyChanged
     ];
 
     private static readonly NumberFormatInfo MemoryFormat = new() { NumberGroupSeparator = " " };
-    private const double CpuSampleSeconds = 2;
 
     private bool hasCpuSample;
     private TimeSpan lastCpuTime;
+    private long lastCpuSampleTimestamp;
 
     public ProcessRow(Process process)
     {
@@ -79,13 +79,16 @@ public sealed class ProcessRow : INotifyPropertyChanged
     {
         if (TryReadCpuTime(process, out TimeSpan cpuTime))
         {
+            long sampleTimestamp = Stopwatch.GetTimestamp();
             if (hasCpuSample)
             {
-                CpuPercent = (cpuTime - lastCpuTime).TotalSeconds / CpuSampleSeconds / Environment.ProcessorCount * 100;
+                double elapsedSeconds = Stopwatch.GetElapsedTime(lastCpuSampleTimestamp, sampleTimestamp).TotalSeconds;
+                CpuPercent = (cpuTime - lastCpuTime).TotalSeconds / elapsedSeconds / Environment.ProcessorCount * 100;
                 Notify(nameof(CpuPercent));
                 Notify(nameof(CpuText));
             }
             lastCpuTime = cpuTime;
+            lastCpuSampleTimestamp = sampleTimestamp;
             hasCpuSample = true;
         }
 

@@ -13,7 +13,7 @@ internal static class ProcessIcons
     private const uint UseFileAttributes = 0x10;
     private const uint NormalFileAttribute = 0x80;
 
-    private static readonly Dictionary<string, ImageSource> IconsByFileName = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, ImageSource> IconsByPath = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Lazy<ImageSource> GenericProgramIcon = new(() => Load("program.exe", NormalFileAttribute, LargeToSmallIcon | UseFileAttributes));
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -39,9 +39,12 @@ internal static class ProcessIcons
         {
             return GenericProgramIcon.Value;
         }
+        return ForFile(path);
+    }
 
-        string fileName = System.IO.Path.GetFileName(path);
-        if (!IconsByFileName.TryGetValue(fileName, out ImageSource? icon))
+    public static ImageSource ForFile(string path)
+    {
+        if (!IconsByPath.TryGetValue(path, out ImageSource? icon))
         {
             try
             {
@@ -51,7 +54,7 @@ internal static class ProcessIcons
             {
                 icon = GenericProgramIcon.Value;
             }
-            IconsByFileName[fileName] = icon;
+            IconsByPath[path] = icon;
         }
         return icon;
     }
