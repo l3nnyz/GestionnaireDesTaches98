@@ -78,3 +78,7 @@ dotnet run
 Ou ouvrir `GestionnaireDesTaches98.slnx` dans Visual Studio.
 
 Certaines actions (terminer ou modifier un processus système, priorité « Temps réel ») nécessitent de lancer l'application en administrateur.
+
+## Licence
+
+Distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE).
