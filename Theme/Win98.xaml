@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:GestionnaireDesTaches98">
 
     <SolidColorBrush x:Key="FaceBrush" Color="#C0C0C0" />
     <SolidColorBrush x:Key="HighlightBrush" Color="#FFFFFF" />
@@ -7,11 +8,6 @@
     <SolidColorBrush x:Key="ShadowBrush" Color="#808080" />
     <SolidColorBrush x:Key="DarkShadowBrush" Color="#000000" />
     <SolidColorBrush x:Key="SelectionBrush" Color="#000080" />
-
-    <LinearGradientBrush x:Key="ActiveTitleBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#000080" Offset="0" />
-        <GradientStop Color="#1084D0" Offset="1" />
-    </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="InactiveTitleBrush" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#808080" Offset="0" />
@@ -106,7 +102,7 @@
                             <Border BorderBrush="{StaticResource ShadowBrush}" BorderThickness="0,0,1,1">
                                 <Border BorderBrush="{StaticResource HighlightBrush}" BorderThickness="1,1,0,0" Background="{TemplateBinding Background}" Padding="1">
                                     <DockPanel>
-                                        <Grid x:Name="TitleBar" DockPanel.Dock="Top" Height="18" Background="{StaticResource ActiveTitleBrush}">
+                                        <Grid x:Name="TitleBar" DockPanel.Dock="Top" Height="18" Background="{Binding Source={x:Static local:ChromaTitleBar.TitleBrush}}">
                                             <TextBlock Text="{TemplateBinding Title}"
                                                        Foreground="White"
                                                        FontWeight="Bold"

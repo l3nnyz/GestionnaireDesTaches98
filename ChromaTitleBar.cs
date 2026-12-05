@@ -15,16 +15,16 @@ internal static class ChromaTitleBar
     private static readonly Color BlueEnd = Color.FromRgb(0x10, 0x84, 0xD0);
     private static readonly Stopwatch clock = new();
 
-    private static LinearGradientBrush titleBrush = null!;
     private static bool isChroma;
     private static bool isAnimating;
     private static double hue;
     private static double mix;
     private static TimeSpan lastFrame;
 
+    public static LinearGradientBrush TitleBrush { get; } = new(BlueStart, BlueEnd, new Point(0, 0), new Point(1, 0));
+
     public static void Toggle()
     {
-        titleBrush = (LinearGradientBrush)Application.Current.FindResource("ActiveTitleBrush");
         isChroma = !isChroma;
         if (!isAnimating)
         {
@@ -51,8 +51,8 @@ internal static class ChromaTitleBar
             mix = Math.Max(0, mix - seconds / TransitionSeconds);
         }
 
-        titleBrush.GradientStops[0].Color = Blend(BlueStart, FromHue(hue), mix);
-        titleBrush.GradientStops[1].Color = Blend(BlueEnd, FromHue(hue + SecondStopHueOffset), mix);
+        TitleBrush.GradientStops[0].Color = Blend(BlueStart, FromHue(hue), mix);
+        TitleBrush.GradientStops[1].Color = Blend(BlueEnd, FromHue(hue + SecondStopHueOffset), mix);
 
         if (!isChroma && mix == 0)
         {
