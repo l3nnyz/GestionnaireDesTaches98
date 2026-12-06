@@ -27,6 +27,7 @@ public partial class MainWindow : RetroWindow
     private bool refreshSuspended;
     private const int CancelledByUser = 1223;
     private static readonly TimeSpan ServiceStopTimeout = TimeSpan.FromSeconds(30);
+    private readonly string processorModel = CpuModel.Read();
 
     public MainWindow()
     {
@@ -97,7 +98,7 @@ public partial class MainWindow : RetroWindow
         }
 
         double totalCpuPercent = processRows.Sum(row => row.CpuPercent);
-        StatusText.Text = $"Processus : {processRows.Count}   CPU : {totalCpuPercent:0} %   Mémoire : {NativeProcess.ReadMemoryLoadPercent()} %";
+        StatusText.Text = $"Processus : {processRows.Count}   CPU : {totalCpuPercent:0} %   Mémoire : {NativeProcess.ReadMemoryLoadPercent()} %   -   {processorModel}";
     }
 
     private void SortByColumn(object sender, RoutedEventArgs e)

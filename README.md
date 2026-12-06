@@ -36,6 +36,7 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 - Onglet Démarrage : programmes lancés au démarrage de Windows, lus dans les clés `Run` du registre (utilisateur, machine, 32 bits)
   et dans les dossiers Démarrage du menu Démarrer, avec leur état (activé ou désactivé dans Windows) ;
   clic droit pour ouvrir l'emplacement du fichier ou afficher la commande complète.
+- Barre d'état : nombre de processus, usage total du CPU et de la mémoire, modèle du processeur.
 
 ## Interface Windows 98
 
