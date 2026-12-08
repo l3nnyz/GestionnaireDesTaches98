@@ -31,6 +31,9 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 
 ![Fenêtre About me](docs/about.png)
 
+- Onglet Applications : uniquement les fenêtres ouvertes (comme la barre des tâches), avec leur icône et leur état
+  (en cours d'exécution ou pas de réponse) ; double-clic pour basculer vers la fenêtre, clic droit pour basculer vers,
+  fin de tâche (fermeture normale de la fenêtre) ou aller au processus.
 - Onglet Services : nom, description, état et type de démarrage de chaque service Windows ;
   clic droit pour le démarrer, l'arrêter ou le redémarrer (droits administrateur nécessaires pour la plupart des services).
 - Onglet Démarrage : programmes lancés au démarrage de Windows, lus dans les clés `Run` du registre (utilisateur, machine, 32 bits)
@@ -57,7 +60,7 @@ barres de défilement en damier, en-têtes de colonnes, onglets, menus et boîte
 - [ ] ~~Afficher l'usage du CPU de chaque processus~~
 - [ ] ~~Afficher l'usage total du CPU et de la mémoire dans la barre d'état~~
 - [ ] ~~Onglet Services : liste, état, démarrer / arrêter~~
-- [ ] Onglet Applications : uniquement les fenêtres ouvertes
+- [ ] ~~Onglet Applications : uniquement les fenêtres ouvertes~~
 - [ ] ~~Onglet Démarrage : programmes lancés au démarrage de Windows~~
 - [ ] Recherche / filtre par nom de processus
 - [ ] Arborescence des processus (parent / enfants)

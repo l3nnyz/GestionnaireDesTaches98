@@ -17,8 +17,10 @@ public partial class MainWindow : RetroWindow
     private readonly ObservableCollection<ProcessRow> processRows = [];
     private readonly DispatcherTimer refreshTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly ObservableCollection<ServiceRow> serviceRows = [];
+    private readonly ObservableCollection<ApplicationWindow> applicationWindows = [];
     private readonly ListCollectionView sortedRows;
     private ProcessRow? menuTarget;
+    private ApplicationWindow? applicationTarget;
     private ServiceRow? serviceTarget;
     private StartupProgram? startupTarget;
     private GridViewColumnHeader? sortedHeader;
@@ -39,6 +41,7 @@ public partial class MainWindow : RetroWindow
         ProcessList.ItemsSource = processRows;
         SortBy(NameHeader, ListSortDirection.Ascending);
 
+        ApplicationList.ItemsSource = applicationWindows;
         ServiceList.ItemsSource = serviceRows;
         CollectionViewSource.GetDefaultView(serviceRows).SortDescriptions.Add(new SortDescription(nameof(ServiceRow.DisplayName), ListSortDirection.Ascending));
 
@@ -50,6 +53,7 @@ public partial class MainWindow : RetroWindow
         }
 
         RefreshProcesses();
+        RefreshApplications();
         refreshTimer.Tick += RefreshOnTimer;
         refreshTimer.Start();
         StateChanged += PauseRefreshWhenMinimized;
@@ -224,7 +228,11 @@ public partial class MainWindow : RetroWindow
     private void RefreshOnTimer(object? sender, EventArgs e)
     {
         RefreshProcesses();
-        if (Tabs.SelectedItem == ServicesTab)
+        if (Tabs.SelectedItem == ApplicationsTab)
+        {
+            RefreshApplications();
+        }
+        else if (Tabs.SelectedItem == ServicesTab)
         {
             RefreshServices();
         }
@@ -379,7 +387,11 @@ public partial class MainWindow : RetroWindow
 
     private void RefreshSelectedTabList()
     {
-        if (Tabs.SelectedItem == ServicesTab)
+        if (Tabs.SelectedItem == ApplicationsTab)
+        {
+            RefreshApplications();
+        }
+        else if (Tabs.SelectedItem == ServicesTab)
         {
             RefreshServices();
         }
@@ -387,6 +399,74 @@ public partial class MainWindow : RetroWindow
         {
             RefreshStartupPrograms();
         }
+    }
+
+    private void RefreshApplications()
+    {
+        Dictionary<IntPtr, ApplicationWindow> knownWindows = applicationWindows.ToDictionary(window => window.Handle);
+        List<ApplicationWindow> openWindows = ApplicationWindow.ReadOpenWindows(knownWindows);
+        HashSet<IntPtr> openHandles = openWindows.Select(window => window.Handle).ToHashSet();
+
+        for (int index = applicationWindows.Count - 1; index >= 0; index--)
+        {
+            if (!openHandles.Contains(applicationWindows[index].Handle))
+            {
+                applicationWindows.RemoveAt(index);
+            }
+        }
+
+        foreach (ApplicationWindow window in openWindows)
+        {
+            if (!knownWindows.ContainsKey(window.Handle))
+            {
+                applicationWindows.Add(window);
+            }
+        }
+    }
+
+    private void RememberApplicationTarget(object sender, ContextMenuEventArgs e)
+    {
+        if (ApplicationList.SelectedItem is ApplicationWindow selected)
+        {
+            applicationTarget = selected;
+        }
+        else
+        {
+            e.Handled = true;
+        }
+    }
+
+    private void SwitchToSelectedApplication(object sender, MouseButtonEventArgs e)
+    {
+        if (ApplicationList.SelectedItem is ApplicationWindow selected)
+        {
+            selected.SwitchTo();
+        }
+    }
+
+    private void SwitchToTargetApplication(object sender, RoutedEventArgs e)
+    {
+        applicationTarget!.SwitchTo();
+    }
+
+    private void CloseTargetApplication(object sender, RoutedEventArgs e)
+    {
+        applicationTarget!.RequestClose();
+    }
+
+    private void GoToTargetProcess(object sender, RoutedEventArgs e)
+    {
+        ProcessRow? process = processRows.FirstOrDefault(row => row.Id == applicationTarget!.ProcessId);
+        if (process is null)
+        {
+            MessageDialog.ShowError(this, "Aller au processus", $"Le processus de « {applicationTarget!.Title} » n'existe plus.");
+            return;
+        }
+
+        Tabs.SelectedItem = ProcessesTab;
+        ProcessList.SelectedItem = process;
+        ProcessList.ScrollIntoView(process);
+        ProcessList.Focus();
     }
 
     private void RefreshServices()

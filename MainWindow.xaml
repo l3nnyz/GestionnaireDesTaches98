@@ -47,7 +47,40 @@
 
             <TabControl x:Name="Tabs" SelectionChanged="RefreshSelectedTab">
 
-                <TabItem Header="Processus">
+                <TabItem x:Name="ApplicationsTab" Header="Applications">
+                    <ContentControl Style="{StaticResource SunkenFrame}">
+                        <ListView x:Name="ApplicationList"
+                                  SelectionMode="Single"
+                                  ContextMenuOpening="RememberApplicationTarget"
+                                  MouseDoubleClick="SwitchToSelectedApplication">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Tâche" Width="400">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" />
+                                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="État" Width="150" DisplayMemberBinding="{Binding StatusText}" />
+                                </GridView>
+                            </ListView.View>
+                            <ListView.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="_Basculer vers" FontWeight="Bold" Click="SwitchToTargetApplication" />
+                                    <MenuItem Header="_Fin de tâche" Click="CloseTargetApplication" />
+                                    <Separator />
+                                    <MenuItem Header="_Aller au processus" Click="GoToTargetProcess" />
+                                </ContextMenu>
+                            </ListView.ContextMenu>
+                        </ListView>
+                    </ContentControl>
+                </TabItem>
+
+                <TabItem x:Name="ProcessesTab" Header="Processus">
                     <ContentControl Style="{StaticResource SunkenFrame}">
                         <ListView x:Name="ProcessList"
                                   SelectionMode="Single"
