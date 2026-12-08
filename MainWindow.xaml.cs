@@ -571,14 +571,36 @@ public partial class MainWindow : RetroWindow
 
     private void RememberStartupTarget(object sender, ContextMenuEventArgs e)
     {
-        if (StartupList.SelectedItem is StartupProgram selected)
+        if (StartupList.SelectedItem is not StartupProgram selected)
         {
-            startupTarget = selected;
+            e.Handled = true;
+            return;
+        }
+
+        startupTarget = selected;
+        if (selected.IsEnabled)
+        {
+            ToggleStartupItem.Header = "_Désactiver";
         }
         else
         {
-            e.Handled = true;
+            ToggleStartupItem.Header = "_Activer";
         }
+    }
+
+    private void ToggleTargetStartup(object sender, RoutedEventArgs e)
+    {
+        StartupProgram target = startupTarget!;
+        try
+        {
+            target.SetEnabled(!target.IsEnabled);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            MessageDialog.ShowError(this, "Démarrage", $"Impossible de modifier « {target.Name} » : les droits administrateur sont nécessaires.");
+            return;
+        }
+        RefreshStartupPrograms();
     }
 
     private void OpenStartupLocation(object sender, RoutedEventArgs e)

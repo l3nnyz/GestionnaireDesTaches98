@@ -190,6 +190,8 @@
                                 <ContextMenu>
                                     <MenuItem Header="_Ouvrir l'emplacement" FontWeight="Bold" Click="OpenStartupLocation" />
                                     <MenuItem Header="_Commande..." Click="ShowStartupCommand" />
+                                    <Separator />
+                                    <MenuItem x:Name="ToggleStartupItem" Header="_Désactiver" Click="ToggleTargetStartup" />
                                 </ContextMenu>
                             </ListView.ContextMenu>
                         </ListView>

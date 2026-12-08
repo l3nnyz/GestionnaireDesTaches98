@@ -4,10 +4,23 @@ using Microsoft.Win32;
 
 namespace GestionnaireDesTaches98;
 
-public sealed record StartupProgram(string Name, string Command, string Location, string FilePath, bool IsEnabled)
+public sealed record StartupProgram(
+    string Name,
+    string Command,
+    string Location,
+    string FilePath,
+    bool IsEnabled,
+    RegistryHive ApprovalHive,
+    string ApprovalListName,
+    string ApprovalEntryName)
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\";
+    private const string StartupFolderList = "StartupFolder";
+    private const int ApprovalLength = 12;
+    private const byte EnabledFlag = 0x02;
+    private const byte DisabledFlag = 0x03;
+    private const int DisabledSinceOffset = 4;
 
     public ImageSource Icon => ProcessIcons.ForFile(FilePath);
 
@@ -48,7 +61,7 @@ public sealed record StartupProgram(string Name, string Command, string Location
             string command = runKey.GetValue(name)?.ToString() ?? "";
             string filePath = RunCommand.Parse(Environment.ExpandEnvironmentVariables(command)).FileName;
             bool isEnabled = IsApproved(hive, approvedListName, name);
-            programs.Add(new StartupProgram(name, command, location, filePath, isEnabled));
+            programs.Add(new StartupProgram(name, command, location, filePath, isEnabled, hive, approvedListName, name));
         }
     }
 
@@ -67,9 +80,28 @@ public sealed record StartupProgram(string Name, string Command, string Location
             {
                 continue;
             }
-            bool isEnabled = IsApproved(hive, "StartupFolder", fileName);
-            programs.Add(new StartupProgram(Path.GetFileNameWithoutExtension(fileName), filePath, location, filePath, isEnabled));
+            bool isEnabled = IsApproved(hive, StartupFolderList, fileName);
+            string name = Path.GetFileNameWithoutExtension(fileName);
+            programs.Add(new StartupProgram(name, filePath, location, filePath, isEnabled, hive, StartupFolderList, fileName));
         }
+    }
+
+    public void SetEnabled(bool isEnabled)
+    {
+        byte[] approval = new byte[ApprovalLength];
+        if (isEnabled)
+        {
+            approval[0] = EnabledFlag;
+        }
+        else
+        {
+            approval[0] = DisabledFlag;
+            BitConverter.TryWriteBytes(approval.AsSpan(DisabledSinceOffset), DateTime.UtcNow.ToFileTimeUtc());
+        }
+
+        using RegistryKey root = RegistryKey.OpenBaseKey(ApprovalHive, RegistryView.Registry64);
+        using RegistryKey approvedList = root.CreateSubKey(ApprovedKey + ApprovalListName);
+        approvedList.SetValue(ApprovalEntryName, approval, RegistryValueKind.Binary);
     }
 
     private static bool IsApproved(RegistryHive hive, string approvedListName, string entryName)

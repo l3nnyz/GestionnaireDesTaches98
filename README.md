@@ -38,7 +38,9 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
   clic droit pour le démarrer, l'arrêter ou le redémarrer (droits administrateur nécessaires pour la plupart des services).
 - Onglet Démarrage : programmes lancés au démarrage de Windows, lus dans les clés `Run` du registre (utilisateur, machine, 32 bits)
   et dans les dossiers Démarrage du menu Démarrer, avec leur état (activé ou désactivé dans Windows) ;
-  clic droit pour ouvrir l'emplacement du fichier ou afficher la commande complète.
+  clic droit pour ouvrir l'emplacement du fichier, afficher la commande complète ou activer / désactiver un programme
+  (comme le Gestionnaire des tâches de Windows : l'entrée du registre ou le raccourci n'est ni déplacé ni supprimé,
+  droits administrateur nécessaires pour les programmes de la machine).
 - Barre d'état : nombre de processus, usage total du CPU et de la mémoire, modèle du processeur.
 
 ## Interface Windows 98
