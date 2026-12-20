@@ -11,8 +11,9 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 
 - Instance unique : relancer l'application remet la fenêtre déjà ouverte au premier plan.
 - Liste des processus en cours : nom, PID, mémoire utilisée et priorité.
-- Rafraîchissement automatique, vitesse réglable (Options > Vitesse de rafraîchissement : haute, normale, basse ou suspendue).
-- Tri en cliquant sur l'en-tête d'une colonne (un second clic inverse l'ordre).
+- Rafraîchissement automatique, vitesse réglable (Affichage > Vitesse de rafraîchissement : haute, normale, basse ou suspendue).
+- Affichage > Arborescence des processus : chaque processus est rangé sous son parent, avec une indentation (les enfants sont triés par PID).
+- Tri en cliquant sur l'en-tête d'une colonne (un second clic inverse l'ordre ; cliquer sur un en-tête quitte l'arborescence).
 - Touche Suppr : terminer le processus sélectionné (avec confirmation).
 - Menu contextuel au clic droit sur un processus :
   - terminer le processus (avec confirmation) ;
@@ -65,10 +66,10 @@ barres de défilement en damier, en-têtes de colonnes, onglets, menus et boîte
 - [ ] ~~Onglet Applications : uniquement les fenêtres ouvertes~~
 - [ ] ~~Onglet Démarrage : programmes lancés au démarrage de Windows~~
 - [ ] Recherche / filtre par nom de processus
-- [ ] Arborescence des processus (parent / enfants)
+- [ ] ~~Arborescence des processus (parent / enfants)~~
 - [ ] Terminer l'arborescence d'un processus
 - [ ] Colonnes supplémentaires : threads, handles, utilisateur
-- [ ] Barre de menus (~~Fichier~~, ~~Options~~, ~~Affichage~~, ~~Aide~~)
+- [ ] ~~Barre de menus (Fichier, Options, Affichage, Aide)~~
 - [ ] ~~Touche Suppr pour terminer le processus sélectionné~~
 - [ ] ~~Pouvoir relancer l'application en administrateur~~
 

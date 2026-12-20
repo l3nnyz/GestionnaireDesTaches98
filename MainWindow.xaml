@@ -31,6 +31,8 @@
                     <Separator />
                     <MenuItem Header="_Suspendue" Tag="0" Click="ChangeRefreshSpeed" />
                 </MenuItem>
+                <Separator />
+                <MenuItem x:Name="ProcessTreeItem" Header="_Arborescence des processus" IsCheckable="True" Click="ToggleProcessTree" />
             </MenuItem>
             <MenuItem Header="_Aide">
                 <MenuItem Header="About _me" Click="ShowAbout" />
@@ -93,7 +95,7 @@
                                         <GridViewColumnHeader x:Name="NameHeader" Content="Nom" Tag="Name" />
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>
-                                                <StackPanel Orientation="Horizontal">
+                                                <StackPanel Orientation="Horizontal" Margin="{Binding TreeIndent}">
                                                     <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" />
                                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
                                                 </StackPanel>

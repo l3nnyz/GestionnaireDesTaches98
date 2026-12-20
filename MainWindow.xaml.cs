@@ -101,6 +101,16 @@ public partial class MainWindow : RetroWindow
             process.Dispose();
         }
 
+        if (ProcessTreeItem.IsChecked)
+        {
+            ProcessTree.Arrange(processRows, NativeProcess.ReadParentIds());
+            sortedRows.Refresh();
+        }
+        else
+        {
+            ProcessTree.Arrange(processRows, new Dictionary<int, int>());
+        }
+
         double totalCpuPercent = processRows.Sum(row => row.CpuPercent);
         StatusText.Text = $"Processus : {processRows.Count}   CPU : {totalCpuPercent:0} %   Mémoire : {NativeProcess.ReadMemoryLoadPercent()} %   -   {processorModel}";
     }
@@ -110,6 +120,11 @@ public partial class MainWindow : RetroWindow
         if (e.OriginalSource is not GridViewColumnHeader { Tag: string } header)
         {
             return;
+        }
+
+        if (ProcessTreeItem.IsChecked)
+        {
+            SetProcessTree(false);
         }
 
         ListSortDirection direction = ListSortDirection.Ascending;
@@ -256,6 +271,25 @@ public partial class MainWindow : RetroWindow
     private void ToggleAlwaysOnTop(object sender, RoutedEventArgs e)
     {
         Topmost = AlwaysOnTopItem.IsChecked;
+    }
+
+    private void ToggleProcessTree(object sender, RoutedEventArgs e)
+    {
+        SetProcessTree(ProcessTreeItem.IsChecked);
+    }
+
+    private void SetProcessTree(bool enabled)
+    {
+        ProcessTreeItem.IsChecked = enabled;
+        if (enabled)
+        {
+            sortedRows.CustomSort = ProcessTree.ByTreeOrder;
+        }
+        else
+        {
+            sortedRows.CustomSort = null;
+        }
+        RefreshProcesses();
     }
 
     private void ShowAbout(object sender, RoutedEventArgs e)

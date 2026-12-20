@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Windows;
 using System.Windows.Media;
 
 namespace GestionnaireDesTaches98;
@@ -20,6 +21,8 @@ public sealed class ProcessRow : INotifyPropertyChanged
     ];
 
     private static readonly NumberFormatInfo MemoryFormat = new() { NumberGroupSeparator = " " };
+
+    private const double TreeIndentWidth = 12;
 
     private bool hasCpuSample;
     private TimeSpan lastCpuTime;
@@ -72,6 +75,22 @@ public sealed class ProcessRow : INotifyPropertyChanged
                 return ProcessPriorities.Describe(priority);
             }
             return "—";
+        }
+    }
+
+    public int TreeOrder { get; private set; }
+
+    private int TreeDepth { get; set; }
+
+    public Thickness TreeIndent => new(TreeDepth * TreeIndentWidth, 0, 0, 0);
+
+    internal void Place(int depth, int order)
+    {
+        TreeOrder = order;
+        if (depth != TreeDepth)
+        {
+            TreeDepth = depth;
+            Notify(nameof(TreeIndent));
         }
     }
 
