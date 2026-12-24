@@ -14,6 +14,7 @@ Un gestionnaire des tâches simple pour Windows, avec une interface au style Win
 - Rafraîchissement automatique, vitesse réglable (Affichage > Vitesse de rafraîchissement : haute, normale, basse ou suspendue).
 - Affichage > Arborescence des processus : chaque processus est rangé sous son parent, avec une indentation (les enfants sont triés par PID).
 - Tri en cliquant sur l'en-tête d'une colonne (un second clic inverse l'ordre ; cliquer sur un en-tête quitte l'arborescence).
+- Champ Rechercher de l'onglet Processus : filtre la liste sur le nom du processus au fil de la saisie.
 - Touche Suppr : terminer le processus sélectionné (avec confirmation).
 - Menu contextuel au clic droit sur un processus :
   - terminer le processus (avec confirmation) ;
@@ -65,7 +66,7 @@ barres de défilement en damier, en-têtes de colonnes, onglets, menus et boîte
 - [ ] ~~Onglet Services : liste, état, démarrer / arrêter~~
 - [ ] ~~Onglet Applications : uniquement les fenêtres ouvertes~~
 - [ ] ~~Onglet Démarrage : programmes lancés au démarrage de Windows~~
-- [ ] Recherche / filtre par nom de processus
+- [ ] ~~Recherche / filtre par nom de processus~~
 - [ ] ~~Arborescence des processus (parent / enfants)~~
 - [ ] Terminer l'arborescence d'un processus
 - [ ] Colonnes supplémentaires : threads, handles, utilisateur

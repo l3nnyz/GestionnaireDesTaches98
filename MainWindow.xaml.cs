@@ -38,6 +38,7 @@ public partial class MainWindow : RetroWindow
 
         sortedRows = (ListCollectionView)CollectionViewSource.GetDefaultView(processRows);
         sortedRows.IsLiveSorting = true;
+        sortedRows.Filter = MatchesSearch;
         ProcessList.ItemsSource = processRows;
         SortBy(NameHeader, ListSortDirection.Ascending);
 
@@ -113,6 +114,16 @@ public partial class MainWindow : RetroWindow
 
         double totalCpuPercent = processRows.Sum(row => row.CpuPercent);
         StatusText.Text = $"Processus : {processRows.Count}   CPU : {totalCpuPercent:0} %   Mémoire : {NativeProcess.ReadMemoryLoadPercent()} %   -   {processorModel}";
+    }
+
+    private bool MatchesSearch(object row)
+    {
+        return ((ProcessRow)row).Name.Contains(SearchBox.Text);
+    }
+
+    private void FilterProcesses(object sender, TextChangedEventArgs e)
+    {
+        sortedRows.Refresh();
     }
 
     private void SortByColumn(object sender, RoutedEventArgs e)
@@ -497,6 +508,7 @@ public partial class MainWindow : RetroWindow
             return;
         }
 
+        SearchBox.Clear();
         Tabs.SelectedItem = ProcessesTab;
         ProcessList.SelectedItem = process;
         ProcessList.ScrollIntoView(process);
