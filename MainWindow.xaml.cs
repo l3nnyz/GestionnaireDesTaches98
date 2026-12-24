@@ -118,7 +118,7 @@ public partial class MainWindow : RetroWindow
 
     private bool MatchesSearch(object row)
     {
-        return ((ProcessRow)row).Name.Contains(SearchBox.Text);
+        return ((ProcessRow)row).Name.Contains(SearchBox.Text, StringComparison.OrdinalIgnoreCase);
     }
 
     private void FilterProcesses(object sender, TextChangedEventArgs e)
